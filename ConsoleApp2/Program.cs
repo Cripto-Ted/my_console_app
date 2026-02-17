@@ -242,17 +242,17 @@ namespace XYZ
             Console.ResetColor();
         }
 
-        static void DamageMessage(string damager, float dmg, string defender)
+        public void DamageMessage(string damagerName, float dmg, string defenderName)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"{damager} наносит {defender} урон: {dmg}");
+            Console.WriteLine($"{damagerName} наносит {defenderName} урон: {dmg}");
             Console.ResetColor();
         }
 
-        static void HealMessage(string healer, float value)
+        static void HealMessage(string damagerName, int dmg)
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"{healer} восстановил здоровье: {value}");
+            Console.WriteLine($"{damagerName} восстановил здоровье: {dmg}");
             Console.ResetColor();
         }
     }

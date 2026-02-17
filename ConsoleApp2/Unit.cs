@@ -54,7 +54,7 @@ public class Unit
             currentHealth = MaxHealth;
     }
 
-    public string GetAbilityDescription()
+    public string GetAbilityDescription(int abilityNumbers)
     {
         return AbilityDescription[abilityNumbers];
     }

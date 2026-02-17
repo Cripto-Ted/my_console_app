@@ -15,13 +15,13 @@ public class ConsoleWrite
             switch (attackType)
             {
                 case Program.AttackType.Damage:
-                    DamageMessage(damagerName, dmg, defenderName);
+                    Program.DamageMessage(damagerName, dmg, defenderName);
                     break;
                 case Program.AttackType.Heal:
-                    HealMessage(damagerName, dmg);
+                    Program.HealMessage(damagerName, dmg);
                     break;
                 case Program.AttackType.Self:
-                    DamageMessage(damagerName, dmg, damagerName);
+                    Program.DamageMessage(damagerName, dmg, damagerName);
                     break;
             }
         }
