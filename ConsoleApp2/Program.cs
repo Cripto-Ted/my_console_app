@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace XYZ
 {
-    class Program
+    public class Program
     {
         static Random rnd = new Random();
         static int wins = 0;
@@ -234,6 +234,7 @@ namespace XYZ
                 StartBattle(name);
         }
 
+        
         static void WriteDamage(float dmg)
         {
             Console.ForegroundColor = ConsoleColor.Red;
@@ -253,58 +254,6 @@ namespace XYZ
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine($"{healer} восстановил здоровье: {value}");
             Console.ResetColor();
-        }
-
-        static void WriteDamagesWithType(
-            AttackType attackType,
-            string damagerName,
-            string defenderName,
-            List<float> damages)
-        {
-            foreach (var dmg in damages)
-            {
-                switch (attackType)
-                {
-                    case AttackType.Damage:
-                        DamageMessage(damagerName, dmg, defenderName);
-                        break;
-                    case AttackType.Heal:
-                        HealMessage(damagerName, dmg);
-                        break;
-                    case AttackType.Self:
-                        DamageMessage(damagerName, dmg, damagerName);
-                        break;
-                }
-            }
-
-            damages.Clear();
-        }
-
-        public void WriteDamageFromTo(
-            Dictionary<AttackType, List<float>> damages,
-            string damagerName,
-            string damageName,
-            string defenderName)
-        {
-            foreach (var dmg in damages)
-            {
-                WriteDamagesWithType(dmg.Key, damagerName, defenderName, dmg.Value);
-            }
-        }
-
-        public void WriteUnitHealth()
-        {
-
-        }
-
-        public void WriteUnitMana()
-        {
-
-        }
-
-        public void WriteAllAbilies()
-        {
-
         }
     }
 }    

@@ -1,4 +1,4 @@
-namespace ConsoleApp2;
+namespace XYZ;
 
 public class Player
 {
