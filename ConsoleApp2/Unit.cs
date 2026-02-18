@@ -10,7 +10,7 @@ public class Unit
     public List<string> AbilityDescription = new();
     public int ShieldCount = 0;
     public bool LastDamageFromWerapond = false;
-    Dictionary<Program.AttackType, List<float>> DamageHistore = new();
+    Dictionary<AttackType, List<float>> DamageHistore = new();
 
     public Unit(int damage, int maxHealth)
     {
@@ -18,9 +18,9 @@ public class Unit
         MaxHealth = maxHealth;
         currentHealth = MaxHealth;
 
-        DamageHistore[Program.AttackType.Damage] = new List<float>();
-        DamageHistore[Program.AttackType.Damage] = new List<float>();
-        DamageHistore[Program.AttackType.Damage] = new List<float>();
+        DamageHistore[AttackType.Damage] = new List<float>();
+        DamageHistore[AttackType.Heal] = new List<float>();
+        DamageHistore[AttackType.Self] = new List<float>();
         
     }
     
@@ -28,11 +28,11 @@ public class Unit
     {
         LastDamageFromWerapond = isWereponDamage;
         bool isHeal = damage < 0;
-        Program.AttackType attackType = Program.AttackType.Damage;
+        AttackType attackType = AttackType.Damage;
         if (isHeal)
-            attackType = Program.AttackType.Heal;
+            attackType = AttackType.Heal;
         else if (origin == this)
-            attackType = Program.AttackType.Self;
+            attackType = AttackType.Self;
 
         if (IsShield() && IsAlive)
         {

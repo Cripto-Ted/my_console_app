@@ -19,12 +19,29 @@ public class Enemy
         ThirdAbilityModifitier = 100;
     }
 
-    // public void Turn()
-    // {
-    //     switch (Input.)
-    //     {
-    //         
-    //     }
-    // }
+    public void Turn()
+    {
+        switch (Input.GetAICommand(AbilityCount))
+        {
+            case 1:
+                PlayerUnit.TakeDamage(EnemyUnit.Damage, EnemyUnit, true);
+                break;
+            case 2:
+                int modifiedDamage = EnemyUnit.Damage * SecondAbilityModifitier;
+                EnemyUnit.TakeDamage(EnemyUnit.Damage, EnemyUnit);
+                PlayerUnit.TakeDamage(modifiedDamage, PlayerUnit);
+                break;
+            case 3:
+                if (EnemyUnit.LastDamageFromWerapond)
+                {
+                    EnemyUnit.TakeDamage(ThirdAbilityModifitier, EnemyUnit);
+                }
+                else
+                {
+                    EnemyUnit.TakeDamage(-ThirdAbilityModifitier, EnemyUnit);
+                }
+                break;
+        }
+    }
 
 }

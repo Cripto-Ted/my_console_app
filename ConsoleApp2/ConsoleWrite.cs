@@ -4,8 +4,22 @@ namespace XYZ;
 
 public class ConsoleWrite
 {
-    static void WriteDamagesWithType(
-        Program.AttackType attackType,
+    
+    public static void DamageMessage(string damagerName, float dmg, string defenderName)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"{damagerName} наносит {defenderName} урон: {dmg}");
+        Console.ResetColor();
+    }
+
+    public static void HealMessage(string damagerName, float dmg)
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine($"{damagerName} восстановил здоровье: {dmg}");
+        Console.ResetColor();
+    }
+    public static void WriteDamagesWithType(
+        AttackType attackType,
         string damagerName,
         string defenderName,
         List<float> damages)
@@ -14,14 +28,14 @@ public class ConsoleWrite
         {
             switch (attackType)
             {
-                case Program.AttackType.Damage:
-                    Program.DamageMessage(damagerName, dmg, defenderName);
+                case AttackType.Damage:
+                    DamageMessage(damagerName, dmg, defenderName);
                     break;
-                case Program.AttackType.Heal:
-                    Program.HealMessage(damagerName, dmg);
+                case AttackType.Heal:
+                    HealMessage(damagerName, dmg);
                     break;
-                case Program.AttackType.Self:
-                    Program.DamageMessage(damagerName, dmg, damagerName);
+                case AttackType.Self:
+                    DamageMessage(damagerName, dmg, damagerName);
                     break;
             }
         }
@@ -29,7 +43,7 @@ public class ConsoleWrite
         damages.Clear();
     }
 
-    public void WriteDamageFromTo(Dictionary<Program.AttackType, List<float>> damages, string damagerName, string damageName, string defenderName)
+    public void WriteDamageFromTo(Dictionary<AttackType, List<float>> damages, string damagerName, string damageName, string defenderName)
     {
         foreach (var dmg in damages)
         {

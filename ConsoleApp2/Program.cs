@@ -3,20 +3,22 @@ using System.Collections.Generic;
 
 namespace XYZ
 {
+    
+    public enum AttackType
+    {
+        Damage,
+        Self,
+        Heal
+    }
     public class Program
     {
         static Random rnd = new Random();
         static int wins = 0;
 
-        public enum AttackType
-        {
-            Damage,
-            Self,
-            Heal
-        }
+        
 
 
-        static void Main(string[] args)
+        public static void Main(string[] args)
         {
             Console.Write("Введите ваш ник: ");
             string name = Console.ReadLine();
@@ -34,7 +36,7 @@ namespace XYZ
                 string input = Console.ReadLine();
 
                 if (input == "1")
-                    StartBattle(name);
+                    Program.StartBattle(name);
                 else if (input == "2")
                 {
                     Console.Clear();
@@ -59,7 +61,7 @@ namespace XYZ
                 Console.ForegroundColor = ConsoleColor.Green;
         }
 
-        static void StartBattle(string name)
+        public static void StartBattle(string name)
         {
             float max_hp_player = 100f, max_hp_bot = 100f;
             float hp_player = 100f, hp_bot = 100f;
@@ -114,7 +116,7 @@ namespace XYZ
                 {
                     hp_bot -= player_damage;
                     damagesToBot[AttackType.Damage].Add(player_damage);
-                    WriteDamage(player_damage);
+                    ConsoleWrite.DamageMessage("Player", player_damage, "Enemy");
                 }
                 else if (input == "2")
                 {
@@ -128,19 +130,14 @@ namespace XYZ
                         float dmg = firedamage * 0.7f;
                         hp_bot -= dmg;
                         damagesToBot[AttackType.Damage].Add(dmg);
-                        WriteDamage(dmg);
-                        Console.WriteLine("Бот восстановил 30% урона");
+                        ConsoleWrite.DamageMessage("Player", dmg, "Enemy");
                         mana -= 40;
                     }
                     else
                     {
-                        float dmg = firedamage1 * 0.7f;
-                        hp_bot -= dmg;
-                        damagesToBot[AttackType.Damage].Add(dmg);
-                        WriteDamage(dmg);
-                        Console.WriteLine("Уменьшенная версия!");
-                        mana -= 1;
+                        Console.WriteLine("Не достаточно маны");
                         if (mana < 0) mana = 0;
+                        continue;
                     }
                 }
                 else if (input == "4")
@@ -152,7 +149,7 @@ namespace XYZ
                             hp_player = max_hp_player;
 
                         damagesToPlayer[AttackType.Heal].Add(100);
-                        HealMessage("вы", 100);
+                        ConsoleWrite.HealMessage("вы", 100);
                     }
                     else
                         Console.WriteLine("Исцеление недоступно!");
@@ -187,7 +184,7 @@ namespace XYZ
 
                     hp_player -= dmg;
                     damagesToPlayer[AttackType.Damage].Add(dmg);
-                    WriteDamage(dmg);
+                    ConsoleWrite.DamageMessage("Enemy", dmg, "Player");
                 }
                 else if (bot_input == 2)
                 {
@@ -200,7 +197,7 @@ namespace XYZ
 
                     damagesToPlayer[AttackType.Damage].Add(dmg);
                     damagesToBot[AttackType.Damage].Add(bot_damage);
-                    WriteDamage(dmg);
+                    ConsoleWrite.DamageMessage("Enemy", dmg, "Player");
                 }
                 else if (bot_input == 3)
                 {
@@ -210,7 +207,7 @@ namespace XYZ
                         hp_bot = 100;
 
                     damagesToBot[AttackType.Heal].Add(30);
-                    HealMessage("бот", 30);
+                    ConsoleWrite.HealMessage("бот", 30);
                 }
 
                 if (hp_player <= 0)
@@ -224,7 +221,7 @@ namespace XYZ
             }
         }
 
-        static void EndTurn(string name)
+        public static void EndTurn(string name)
         {
             Console.WriteLine("Вы проиграли!");
             Console.WriteLine("W — снова, Q — выход");
@@ -235,25 +232,5 @@ namespace XYZ
         }
 
         
-        static void WriteDamage(float dmg)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("Урон: " + dmg);
-            Console.ResetColor();
-        }
-
-        public void DamageMessage(string damagerName, float dmg, string defenderName)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"{damagerName} наносит {defenderName} урон: {dmg}");
-            Console.ResetColor();
-        }
-
-        static void HealMessage(string damagerName, int dmg)
-        {
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"{damagerName} восстановил здоровье: {dmg}");
-            Console.ResetColor();
-        }
     }
 }    
