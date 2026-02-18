@@ -1,22 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace XYZ
 {
-    
+
     public enum AttackType
     {
         Damage,
         Self,
         Heal
     }
+
     public class Program
     {
         static Random rnd = new Random();
         static int wins = 0;
-
-        
-
 
         public static void Main(string[] args)
         {
@@ -63,174 +63,40 @@ namespace XYZ
 
         public static void StartBattle(string name)
         {
-            float max_hp_player = 100f, max_hp_bot = 100f;
-            float hp_player = 100f, hp_bot = 100f;
+            Input Input = new Input();
+            ConsoleWrite consoleWriter = new ConsoleWrite();
+            Unit playerUnit = new Unit(50, 1000);
+            Unit enemyUnit = new Unit(150, 10000);
+            Player player = new Player(name, playerUnit, enemyUnit, Input, consoleWriter);
+            Enemy enemy = new Enemy(playerUnit, enemyUnit, Input);
 
-            float player_damage = 2f;
-            float firedamage = 100f;
-            float firedamage1 = 5f;
-
-            int mana = 50;
-
-            float bot_damage = 4f;
-            int bot_multi = 3;
-
-            bool playerShield = false;
-            bool lastBotUsedAbility = false;
-            bool botUsedAbilityLastTurn = false;
-
-            Dictionary<AttackType, List<float>> damagesToPlayer = new Dictionary<AttackType, List<float>>();
-            Dictionary<AttackType, List<float>> damagesToBot = new Dictionary<AttackType, List<float>>();
-
-
-            foreach (AttackType t in Enum.GetValues(typeof(AttackType)))
-            {
-                damagesToPlayer[t] = new List<float>();
-                damagesToBot[t] = new List<float>();
-            }
 
             Console.Clear();
             Console.WriteLine("Бой начинается! Ваши победы: " + wins);
 
-            while (hp_player > 0 && hp_bot > 0)
+            while (playerUnit.IsAlive && enemyUnit.IsAlive)
             {
-                HP(hp_player, max_hp_player);
-                Console.WriteLine("Ваше здоровье: " + hp_player);
-                Console.ResetColor();
+                player.Turn();
+                enemy.Turn();
 
-                HP(hp_bot, max_hp_bot);
-                Console.WriteLine("Здоровье бота: " + hp_bot);
-                Console.ResetColor();
 
-                Console.WriteLine("Мана: " + mana);
-                Console.WriteLine("1 Ударить (" + player_damage + ")");
-                Console.WriteLine("2 Щит");
-                Console.WriteLine("3 Огненный шар (" + firedamage + ") 40 мана");
-                Console.WriteLine("4 Исцеление (100 HP, если противник не бил оружием)");
-                Console.WriteLine("Q Выход");
+                consoleWriter.WriteDamageFromTo(enemyUnit.DamageHistore, name, "Enemy");
+                consoleWriter.WriteDamageFromTo(playerUnit.DamageHistore, "Enemy", name);
+                EndTurn(name);
 
-                string input = Console.ReadLine().ToUpper();
-                if (input == "Q") return;
-
-                if (input == "1")
-                {
-                    hp_bot -= player_damage;
-                    damagesToBot[AttackType.Damage].Add(player_damage);
-                    ConsoleWrite.DamageMessage("Player", player_damage, "Enemy");
-                }
-                else if (input == "2")
-                {
-                    playerShield = true;
-                    Console.WriteLine("Вы подняли щит!");
-                }
-                else if (input == "3")
-                {
-                    if (mana >= 40)
-                    {
-                        float dmg = firedamage * 0.7f;
-                        hp_bot -= dmg;
-                        damagesToBot[AttackType.Damage].Add(dmg);
-                        ConsoleWrite.DamageMessage("Player", dmg, "Enemy");
-                        mana -= 40;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Не достаточно маны");
-                        if (mana < 0) mana = 0;
-                        continue;
-                    }
-                }
-                else if (input == "4")
-                {
-                    if (botUsedAbilityLastTurn)
-                    {
-                        hp_player += 100;
-                        if (hp_player > max_hp_player)
-                            hp_player = max_hp_player;
-
-                        damagesToPlayer[AttackType.Heal].Add(100);
-                        ConsoleWrite.HealMessage("вы", 100);
-                    }
-                    else
-                        Console.WriteLine("Исцеление недоступно!");
-                }
-                else
-                {
-                    Console.WriteLine("Неверная команда");
-                    continue;
-                }
-
-                if (hp_bot <= 0)
-                {
-                    Console.WriteLine("Вы победили!");
-                    wins++;
-                    Console.WriteLine("W — снова, Q — выход");
-
-                    var k = Console.ReadKey(true).Key;
-                    if (k == ConsoleKey.W)
-                        StartBattle(name);
-                    return;
-                }
-
-                int bot_input = rnd.Next(1, 4);
-                float Shield_mult = rnd.Next(10, 91) / 100f;
-                botUsedAbilityLastTurn = false;
-
-                if (bot_input == 1)
-                {
-                    float dmg = bot_damage;
-                    if (playerShield)
-                        dmg *= (1 - Shield_mult);
-
-                    hp_player -= dmg;
-                    damagesToPlayer[AttackType.Damage].Add(dmg);
-                    ConsoleWrite.DamageMessage("Enemy", dmg, "Player");
-                }
-                else if (bot_input == 2)
-                {
-                    float dmg = bot_damage * bot_multi;
-                    if (playerShield)
-                        dmg *= (1 - Shield_mult);
-
-                    hp_player -= dmg;
-                    hp_bot -= bot_damage;
-
-                    damagesToPlayer[AttackType.Damage].Add(dmg);
-                    damagesToBot[AttackType.Damage].Add(bot_damage);
-                    ConsoleWrite.DamageMessage("Enemy", dmg, "Player");
-                }
-                else if (bot_input == 3)
-                {
-                    botUsedAbilityLastTurn = true;
-                    hp_bot += 30;
-                    if (hp_bot > 100)
-                        hp_bot = 100;
-
-                    damagesToBot[AttackType.Heal].Add(30);
-                    ConsoleWrite.HealMessage("бот", 30);
-                }
-
-                if (hp_player <= 0)
-                    EndTurn(name);
-
-                playerShield = false;
-
-                mana += 10;
-                if (mana > 75)
-                    mana = 75;
             }
+
+
+            static void EndTurn(string name)
+            {
+                Console.WriteLine("Вы проиграли!");
+                Console.WriteLine("W — снова, Q — выход");
+
+                var k = Console.ReadKey(true).Key;
+                if (k == ConsoleKey.W)
+                    StartBattle(name);
+            }
+
         }
-
-        public static void EndTurn(string name)
-        {
-            Console.WriteLine("Вы проиграли!");
-            Console.WriteLine("W — снова, Q — выход");
-
-            var k = Console.ReadKey(true).Key;
-            if (k == ConsoleKey.W)
-                StartBattle(name);
-        }
-
-        
     }
-}    
+}

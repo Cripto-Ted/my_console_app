@@ -43,7 +43,7 @@ public class ConsoleWrite
         damages.Clear();
     }
 
-    public void WriteDamageFromTo(Dictionary<AttackType, List<float>> damages, string damagerName, string damageName, string defenderName)
+    public void WriteDamageFromTo(Dictionary<AttackType, List<float>> damages, string damagerName, string defenderName)
     {
         foreach (var dmg in damages)
         {

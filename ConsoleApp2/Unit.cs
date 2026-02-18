@@ -10,7 +10,7 @@ public class Unit
     public List<string> AbilityDescription = new();
     public int ShieldCount = 0;
     public bool LastDamageFromWerapond = false;
-    Dictionary<AttackType, List<float>> DamageHistore = new();
+    public Dictionary<AttackType, List<float>> DamageHistore = new();
 
     public Unit(int damage, int maxHealth)
     {
